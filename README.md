@@ -74,6 +74,19 @@ chizma (xuddi shu tarozi, sayt ranglarida) egallaydi. Sinash uchun
 
 ---
 
+## GitHub Pages (ixtiyoriy, sinov uchun)
+
+Sayt `public/` papkada turadi, GitHub Pages esa ombor ildizini beradi.
+Shu sababli ildizda kichik `index.html` bor — u foydalanuvchini darhol
+`public/` ga o'tkazadi (`location.replace`, tarixda iz qoldirmaydi).
+`.nojekyll` fayli Jekyll'ning README'ni sayt sifatida chiqarishini to'xtatadi.
+
+Manzil: `https://FOYDALANUVCHI.github.io/OMBOR/`
+
+> Pages — faqat tez sinov uchun. **Asosiy joylashtirish — Render**:
+> u `render.yaml` dagi xavfsizlik sarlavhalarini (CSP, `X-Frame-Options`,
+> `Referrer-Policy`, `X-Robots-Tag`) qo'yadi, Pages esa qo'ymaydi.
+
 ## Loyiha tuzilishi
 
 ```
