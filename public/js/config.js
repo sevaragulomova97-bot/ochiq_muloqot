@@ -16,12 +16,12 @@ window.OM_CONFIG = {
   // Menyudagi "Telegram bot ga ulanish" tugmasi shu manzilga olib boradi.
   // Bo'sh bo'lsa, tugma o'rniga "Bog'lanish" oynasi ochiladi (raqamlar bilan).
   // Masalan: "https://t.me/ochiq_muloqot_bot"
-  botUrl: "",
+  botUrl: "https://t.me/Kumushtilavoldiyeva",
 
   /* --- Ijtimoiy tarmoqlar (footer) ------------------------------------ */
   // Faqat https:// bilan boshlangan manzillar ko'rsatiladi; bo'shlari yashiriladi.
   social: {
-    telegram: "",
+    telegram: "https://t.me/Kumushtilavoldiyeva",
     youtube: "",
     facebook: "",
     instagram: ""
@@ -43,17 +43,24 @@ window.OM_CONFIG = {
   exitUrl: "https://www.google.com",
 
   /* --- Ariza shakllari ------------------------------------------------ */
-  // endpoint BO'SH bo'lsa (statik sayt uchun odatdagi holat): ariza serverga
-  // yuborilmaydi, o'rniga tayyor matn ko'rsatiladi - foydalanuvchi uni nusxalab
-  // Telegram orqali yuboradi yoki qo'ng'iroq qiladi. Hech narsa yo'qolmaydi.
+  // Arizalar shu manzilga yuboriladi. Manzil `server/` papkadagi kichik
+  // server - u arizani tekshirib, Telegram orqali administratorga tashlaydi.
+  // Render'da xizmat nomi "ochiq-muloqot-api" bo'lsa, manzil shunday chiqadi.
   //
-  // Agar keyinchalik o'z serveringizni ulasangiz:
-  //   1) bu yerga https:// manzilini yozing,
-  //   2) index.html dagi CSP ning connect-src qatoriga shu hostni qo'shing,
-  //      aks holda brauzer so'rovni bloklaydi.
+  // DIQQAT: bu manzilni o'zgartirsangiz, index.html dagi CSP ning connect-src
+  // qatoriga ham yangi hostni qo'shing - aks holda brauzer so'rovni bloklaydi
+  // va sabab kodda ko'rinmaydi.
+  //
+  // endpoint ni BO'SH qoldirsangiz, sayt arizani yubormaydi va "yuborilmadi"
+  // deb ochiq aytadi: foydalanuvchiga tayyor matn beriladi. Hech narsa
+  // yo'qolmaydi va hech qachon yolg'on "qabul qilindi" deyilmaydi.
+  //
+  // slaHours - foydalanuvchiga beriladigan VA'DA: "{h} soat ichida bog'lanishadi".
+  // Faqat rostdan ham ulgura oladigan raqamni yozing. 0 qilsangiz, va'da
+  // berilmaydi, shunchaki "Arizangiz qabul qilindi" deyiladi.
   forms: {
-    endpoint: "",
-    slaHours: 0
+    endpoint: "https://ochiq-muloqot-api.onrender.com/ariza",
+    slaHours: 24
   },
 
   /* --- OneID (davlat SSO) --------------------------------------------- */

@@ -1,10 +1,14 @@
-# Render.com uchun sozlama — Statik sayt (Static Site).
-#
-# Nega statik: server yo'q demak uxlamaydi, har doim bir zumda ochiladi va
-# bepul. Krizis sayti uchun tezlik eng muhim talab.
+# Render.com uchun sozlama. Ikki xizmat:
+#   1) ochiq-muloqot      - saytning o'zi (statik, uxlamaydi, bir zumda ochiladi)
+#   2) ochiq-muloqot-api  - ariza qabul qilib Telegram'ga uzatuvchi kichik server
 #
 # Render'da: New + -> Blueprint -> GitHub omborini tanlang -> Apply.
-# Yoki qo'lda: New + -> Static Site -> Publish directory: public
+#
+# APPLY'DAN KEYIN ikkita maxfiy qiymatni so'raydi (ular bu faylda saqlanmaydi):
+#   TELEGRAM_BOT_TOKEN - @BotFather bergan token
+#   TELEGRAM_CHAT_ID   - `npm run chatid -- <TOKEN>` chiqargan raqam
+# Ularni qo'ymaguncha server arizani qabul qilmaydi (503 qaytaradi) va sayt
+# foydalanuvchiga tayyor ariza matnini ko'rsatadi - ya'ni hech narsa yo'qolmaydi.
 services:
   - type: web
     name: ochiq-muloqot
@@ -58,3 +62,37 @@ services:
       - path: /assets/*
         name: Cache-Control
         value: "public, max-age=604800"
+
+  # ---------------------------------------------------------------------------
+  # Ariza qabul qiluvchi server. Tashqi kutubxona yo'q, shuning uchun
+  # o'rnatish ham, yig'ish ham kerak emas.
+  #
+  # BEPUL REJA HAQIDA: bepul xizmat ~15 daqiqa harakatsizlikdan keyin uxlaydi,
+  # birinchi so'rovga uyg'onishi ~1 daqiqa olishi mumkin. Shuning uchun sayt
+  # ariza oynasi ochilganda serverni oldindan turtib qo'yadi (/health), va
+  # 45 soniyada javob kelmasa foydalanuvchiga tayyor ariza matnini beradi.
+  # Kutish butunlay yo'q bo'lishini xohlasangiz, pullik rejaga o'tkazing.
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: ochiq-muloqot-api
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server/index.js
+    healthCheckPath: /health
+    pullRequestPreviewsEnabled: false
+    envVars:
+      # Maxfiy qiymatlar: sync false - Render ularni Apply paytida so'raydi va
+      # faqat o'z panelida saqlaydi. BU FAYLGA HECH QACHON YOZMANG.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      # Qaysi saytlardan ariza qabul qilinadi. Boshqa manzildan kelgan so'rov
+      # rad etiladi, ya'ni begona sayt sizning botingizga xabar yubora olmaydi.
+      - key: ALLOWED_ORIGINS
+        value: "https://ochiq-muloqot.onrender.com,https://sevaragulomova97-bot.github.io"
+      # Bir IP uchun 10 daqiqada ruxsat etilgan ariza soni. Mobil operatorlar
+      # bitta IP ni ko'p odamga berganini hisobga olib keng qo'yilgan.
+      - key: RATE_PER_IP
+        value: "20"

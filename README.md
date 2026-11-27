@@ -101,11 +101,15 @@ ochiq-muloqot/
 │   ├── assets/              favicon, hero.png (siz qo'shasiz)
 │   ├── vendor/leaflet/      xarita kutubxonasi (loyiha ichida)
 │   └── robots.txt
+├── server/
+│   └── index.js             ariza qabul qilib Telegram'ga uzatuvchi server
 ├── tools/
 │   ├── serve.mjs            mahalliy server (npm start)
 │   ├── check.mjs            loyihani tekshirish (npm run check)
-│   └── check-videos.mjs     video havolalari tirikmi (npm run check:videos)
-├── render.yaml              Render sozlamasi
+│   ├── check-videos.mjs     video havolalari tirikmi (npm run check:videos)
+│   └── telegram-chatid.mjs  chat_id ni topish (npm run chatid)
+├── index.html               GitHub Pages uchun o'tkazuvchi sahifa
+├── render.yaml              Render sozlamasi (sayt + ariza serveri)
 └── package.json
 ```
 
@@ -195,18 +199,114 @@ refleksi foydalanuvchini tasodifan saytdan uchirib yubormaydi.
 
 ---
 
-## Ariza shakllari
+## Ariza shakllari — Telegram'ga yuborish
 
-Statik saytda server yo'q, shuning uchun ariza **yuborilmaydi** — o'rniga
-to'ldirilgan matn ko'rsatiladi: foydalanuvchi uni nusxalab Telegram orqali
-yuboradi yoki 102 / 112 / 1146 ga qo'ng'iroq qiladi. Hech qanday ma'lumot
-yo'qolmaydi va hech qayerga jimgina ketmaydi.
+Arizalar `server/index.js` orqali **Telegram'ga** boradi. Sxema:
 
-Keyinchalik o'z serveringizni ulamoqchi bo'lsangiz:
+```
+sayt (public/)  --POST-->  ariza serveri (server/)  --Bot API-->  sizning Telegram'ingiz
+```
+
+Nega server kerak: Telegram bot tokeni maxfiy. Uni sayt kodiga yozsak, istalgan
+odam brauzerda ko'rib botni egallab oladi. Token faqat serverda, Render'ning
+"Environment" bo'limida turadi va hech qachon brauzerga tushmaydi.
+
+### Sozlash (bir marta, ~5 daqiqa)
+
+**1-qadam. Bot yaratish**
+
+Telegram'da [@BotFather](https://t.me/BotFather) ni ochib `/newbot` yozing.
+Nom va username bering — oxirida token beradi:
+
+```
+1234567890:AAE_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+> Bu token — parol. Hech kimga bermang, hech qayerga joylamang. Oshkor bo'lsa,
+> @BotFather da `/revoke` qilib yangisini oling.
+
+**2-qadam. chat_id ni olish**
+
+Bot shaxsiy foydalanuvchiga username bo'yicha xabar yubora **olmaydi** — unga
+raqamli `chat_id` kerak, va u faqat siz botga yozganingizdan keyin paydo bo'ladi.
+
+1. O'z botingizni Telegram'da ochib **Start** bosing
+2. Keyin:
+
+```bash
+npm run chatid -- 1234567890:AAE_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+Chiqqan `chat_id` ni oling. Agar "Hali birorta xabar yo'q" desa, botga yana
+yozib ko'ring: Telegram xabarlarni ~24 soat saqlaydi.
+
+**3-qadam. Render'da qiymatlarni qo'yish**
+
+Blueprint'ni Apply qilganda Render ikkita qiymatni so'raydi. Keyinroq
+o'zgartirish uchun: `ochiq-muloqot-api` → **Environment**.
+
+| Kalit | Qiymat |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | @BotFather bergan token |
+| `TELEGRAM_CHAT_ID` | `npm run chatid` chiqargan raqam |
+
+`ALLOWED_ORIGINS` va `RATE_PER_IP` `render.yaml` da allaqachon yozilgan.
+
+### Agar token qo'yilmasa
+
+Server `503` qaytaradi, sayt esa foydalanuvchiga **tayyor ariza matnini**
+ko'rsatadi va 102 / 112 / 1146 tugmalarini beradi. Ya'ni sozlanmagan holatda
+ham hech narsa yo'qolmaydi va hech qachon yolg'on "qabul qilindi" deyilmaydi.
+
+### Server nimalardan himoyalangan
+
+| Himoya | Qanday |
+| --- | --- |
+| Begona sayt sizning botingizga xabar yuborishi | `ALLOWED_ORIGINS` — boshqa manzildan kelgan so'rov `403` |
+| Bot va spam | yashirin maydon (honeypot) + bir IP uchun 10 daqiqada 20 ariza |
+| Katta so'rov bilan serverni to'ldirish | tana 16 KB dan oshsa `413` |
+| Noto'g'ri yoki ortiqcha ma'lumot | faqat ro'yxatdagi maydonlar qabul qilinadi, uzunligi qirqiladi |
+| Telegram formatlashining buzilishi | xabar oddiy matn sifatida yuboriladi (`parse_mode` yo'q) |
+| **Shaxsiy ma'lumotning logga tushishi** | logda faqat vaqt, status va ariza turi. Ism, telefon, manzil, bayon **hech qayerga yozilmaydi** |
+
+### Bepul reja: kutish masalasi
+
+Render'ning bepul serveri ~15 daqiqa harakatsizlikdan keyin uxlaydi, uyg'onishi
+~1 daqiqa olishi mumkin. Shuning uchun:
+
+- foydalanuvchi ariza oynasini ochganda sayt serverni oldindan turtadi (`/health`),
+  shakl to'ldirilgunicha u uyg'onib bo'ladi
+- 45 soniyada javob kelmasa, sayt tayyor ariza matni va telefonlarni beradi
+
+Kutish butunlay yo'q bo'lishini xohlasangiz, Render'da pullik rejaga o'tkazing.
+
+### Maxfiylik haqida ogohlantirish
+
+Ariza qabul qilish yoqilgandan keyin siz **shaxsga doir ma'lumotlar operatori**
+bo'lasiz: ariza matni Render serveri (chet elda) va Telegram serverlari orqali
+o'tadi. Zo'ravonlik qurbonining ismi, manzili va voqea bayoni eng nozik
+ma'lumot toifasiga kiradi.
+
+O'zbekiston qonunchiligi bu sohada o'zgarib turadi (2026-yil martdagi
+tahrir talablarni yumshatdi, lekin ayrim toifalar hamon mamlakat ichida
+saqlanishi shart). **Yurist bilan tekshiring** va kerak bo'lsa bazani davlat
+reyestrida ro'yxatdan o'tkazing.
+
+Ariza qabul qilishni butunlay o'chirish uchun `config.js` da:
+
+```js
+forms: { endpoint: "", slaHours: 0 },
+```
+
+Shundan keyin sayt faqat yo'naltiradi — hech qanday ma'lumot yig'ilmaydi.
+
+### O'z serveringizni ulash
+
+Boshqa qabul qiluvchi ulamoqchi bo'lsangiz:
 
 1. `config.js` → `forms.endpoint: "https://api.example.com/ariza"`
 2. `index.html` → CSP ning `connect-src` qatoriga `https://api.example.com`
-   qo'shing
+3. `npm run check` — ikkisi mos kelmasa xato beradi
 
 Server `POST` qabul qiladi:
 
@@ -217,7 +317,15 @@ Server `POST` qabul qiladi:
 
 `website` maydoni bot tuzog'i: bo'sh bo'lmasa so'rovni rad eting.
 
----
+### Mahalliy sinov
+
+```bash
+TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... ALLOWED_ORIGINS=http://localhost:8080 npm run api
+```
+
+Boshqa oynada `npm start`. Server `http://localhost:10000` da turadi —
+sinash uchun `config.js` dagi `endpoint` ni vaqtincha o'zgartiring
+(va CSP ni ham; `npm run check` eslatib turadi).
 
 ## Mas'uliyatdan voz kechish
 

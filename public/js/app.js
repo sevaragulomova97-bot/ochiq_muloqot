@@ -1317,17 +1317,44 @@
     });
     return lines.join("\n");
   }
+  // Bepul serverlar harakatsizlikdan keyin uxlaydi va birinchi so'rovga
+  // uyg'onishi ~1 daqiqa olishi mumkin. Foydalanuvchi ariza oynasini ochganda
+  // serverni oldindan turtib qo'yamiz: u shakl to'ldirilgunicha uyg'onib bo'ladi.
+  // Javob kutilmaydi, xato ham ahamiyatsiz - bu faqat "uyg'on" signali.
+  var warmed = false;
+  function warmUp() {
+    if (warmed || !formsLive()) { return; }
+    warmed = true;
+    try {
+      fetch(FORMS.endpoint.replace(/\/[^\/]*$/, "/health"), {
+        method: "GET", credentials: "omit", cache: "no-store", mode: "cors"
+      })["catch"](function () { /* ahamiyatsiz */ });
+    } catch (e) { /* ahamiyatsiz */ }
+  }
+
   function submitApplication(payload) {
     if (!formsLive()) { return Promise.resolve({ mode: "local" }); }
-    return fetch(FORMS.endpoint, {
-      method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-    }).then(function (res) { return { mode: res.ok ? "sent" : "error" }; })
-      .catch(function () { return { mode: "error" }; });
+    var opt = {
+      method: "POST", credentials: "omit",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    };
+    // Vaqt chegarasi: serverdan javob kelmasa, foydalanuvchi cheksiz kutmasin.
+    // Chegara o'tsa "error" holatiga tushadi - ariza matni va telefonlar ko'rinadi,
+    // ya'ni odam yordamsiz qolmaydi.
+    try {
+      if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) {
+        opt.signal = AbortSignal.timeout(45000);
+      }
+    } catch (e) { /* eski brauzer - chegarasiz ketadi */ }
+    return fetch(FORMS.endpoint, opt)
+      .then(function (res) { return { mode: res.ok ? "sent" : "error" }; })
+      ["catch"](function () { return { mode: "error" }; });
   }
   function openApplication(kind, subject, opts) {
     opts = opts || {};
     var K = FORM_KINDS[kind];
     if (!K) { return; }
+    warmUp();
     var values = {};
     Object.keys(opts.values || {}).forEach(function (k) { values[k] = opts.values[k]; });
     if (kind === "course") { values.course = subject; }

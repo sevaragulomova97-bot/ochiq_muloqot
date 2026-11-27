@@ -8,12 +8,13 @@
   qayta hisoblash kerak emas.
   Xarita kutubxonasi (Leaflet) ham loyiha ichida (public/vendor), shuning uchun
   hech qanday tashqi CDN kerak emas.
-  Tashqariga chiqadigan yagona so'rovlar: xarita plitkalari (OpenStreetMap),
-  yaqin atrofdagi IIB qidiruvi (Overpass) va yo'nalish (OSRM).
+  Tashqariga chiqadigan so'rovlar: xarita plitkalari (OpenStreetMap), yaqin
+  atrofdagi IIB qidiruvi (Overpass), yo'nalish (OSRM) va ariza qabul qiluvchi
+  o'z serverimiz (server/ papkasi, Render'da turadi).
   Agar forms.endpoint ga o'z serveringizni ulasangiz, uning hostini
   connect-src qatoriga qo'shishni unutmang.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://i.ytimg.com https://tile.openstreetmap.org; connect-src https://overpass-api.de https://overpass.kumi.systems https://router.project-osrm.org; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://i.ytimg.com https://tile.openstreetmap.org; connect-src https://overpass-api.de https://overpass.kumi.systems https://router.project-osrm.org https://ochiq-muloqot-api.onrender.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">

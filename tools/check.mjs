@@ -130,6 +130,39 @@ if (CFG) {
   if (!CFG.botUrl) warn.push("botUrl bo'sh — menyudagi tugma \"Bog'lanish\" oynasini ochadi");
   if (!CFG.heroImage) warn.push("heroImage bo'sh — o'rnatilgan SVG chizma ko'rsatiladi");
   if (CFG.debug === true) bad("config.js: debug: true — saytni joylashtirishdan oldin false qiling");
+
+  // Ariza manzili CSP da ruxsat etilganmi? Bu eng oson qilinadigan xato:
+  // endpoint o'zgartiriladi, CSP esa esdan chiqadi. Natijada brauzer so'rovni
+  // jimgina bloklaydi va sayt "aloqa xatosi" ko'rsatadi - sababi kodda ko'rinmaydi.
+  const ep = String((CFG.forms && CFG.forms.endpoint) || "").trim();
+  if (ep) {
+    let host = "";
+    try { host = new URL(ep).origin; } catch { bad(`config.js: forms.endpoint manzili noto'g'ri: ${ep}`); }
+    if (host && !/^https:/.test(host)) {
+      bad(`config.js: forms.endpoint https bo'lishi kerak (hozir: ${host})`);
+    }
+    if (host) {
+      const html = readFileSync(join(ROOT, "public/index.html"), "utf8");
+      // Avval CSP meta tegining content qiymatini ajratamiz. Shart: "connect-src"
+      // so'zi fayldagi izohlarda ham uchraydi, shuning uchun to'g'ridan-to'g'ri
+      // qidirsak izohdagi matnni CSP deb o'qib, noto'g'ri xato beradi.
+      const meta = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"/i);
+      const m = meta && meta[1].match(/connect-src ([^;]+)/);
+      if (!meta) bad("index.html: Content-Security-Policy meta tegi topilmadi");
+      else if (!m) bad("index.html: CSP da connect-src topilmadi");
+      else if (!m[1].trim().split(/\s+/).includes(host)) {
+        bad(`index.html: CSP connect-src ga ${host} qo'shilmagan — brauzer arizani bloklaydi`);
+      }
+      console.log(`Ariza serveri     : ${ep}`);
+    }
+    const sla = Number(CFG.forms.slaHours) || 0;
+    if (sla > 0) {
+      console.log(`Va'da qilingan vaqt: ${sla} soat — rostdan ulgura olasizmi?`);
+    }
+  } else {
+    warn.push("forms.endpoint bo'sh — ariza yuborilmaydi, foydalanuvchiga tayyor matn beriladi");
+  }
+
   if (warn.length) console.log("Eslatma           : " + warn.join("; "));
 }
 
