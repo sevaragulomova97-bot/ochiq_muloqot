@@ -1,0 +1,4 @@
+# Ochiq Muloqot - qidiruv tizimlaridan yashirilgan.
+# Sabab: saytga kirgan odamning xavfsizligi. Sahifa izlanmasin va keshlanmasin.
+User-agent: *
+Disallow: /

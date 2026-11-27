@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<!--
+  Xavfsizlik siyosati (CSP). Barcha skript va uslublar o'z domenimizdan
+  yuklanadi ('self'), shuning uchun faylni tahrirlaganda hech qanday hash ni
+  qayta hisoblash kerak emas.
+  Xarita kutubxonasi (Leaflet) ham loyiha ichida (public/vendor), shuning uchun
+  hech qanday tashqi CDN kerak emas.
+  Tashqariga chiqadigan yagona so'rovlar: xarita plitkalari (OpenStreetMap),
+  yaqin atrofdagi IIB qidiruvi (Overpass) va yo'nalish (OSRM).
+  Agar forms.endpoint ga o'z serveringizni ulasangiz, uning hostini
+  connect-src qatoriga qo'shishni unutmang.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://i.ytimg.com https://tile.openstreetmap.org; connect-src https://overpass-api.de https://overpass.kumi.systems https://router.project-osrm.org; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#4a1d96">
+<meta name="description" content="Ochiq Muloqot - zo'ravonlik, tazyiq va hayotdagi qiyinchiliklarga duch kelganlar uchun huquqiy, psixologik va ijtimoiy yordam platformasi.">
+<title>Ochiq Muloqot</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#view" data-i="skip_link">Skip</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#/home" aria-label="Ochiq Muloqot">
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 58S6 42 6 22a14 14 0 0 1 26-7 14 14 0 0 1 26 7c0 20-26 36-26 36z" fill="#efe9fd" stroke="#4a1d96" stroke-width="3"/><circle cx="32" cy="24" r="6" fill="#4a1d96"/><circle cx="21" cy="28" r="4.5" fill="#7c4dde"/><circle cx="43" cy="28" r="4.5" fill="#7c4dde"/><path d="M22 46c0-7 4.5-11 10-11s10 4 10 11z" fill="#4a1d96"/><path d="M12 44c0-5 3-8 8-8 2 0 3 .4 4 1-3 2-5 5-5 9z" fill="#7c4dde"/><path d="M52 44c0-5-3-8-8-8-2 0-3 .4-4 1 3 2 5 5 5 9z" fill="#7c4dde"/></svg>
+      <span><b>Ochiq Muloqot</b><small data-i="tagline"></small></span>
+    </a>
+    <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" data-i="menu_btn"></button>
+    <nav class="nav" id="nav" data-i-aria="nav_main_aria"></nav>
+  </div>
+</header>
+
+<main id="view" tabindex="-1"></main>
+<footer class="site-footer" id="footer"></footer>
+<div id="overlay-root"></div>
+<div id="toast-root" aria-live="polite" role="status"></div>
+<button id="quick-exit" type="button"></button>
+
+<!--
+  JavaScript ishlamasa ham eng muhim narsa - shoshilinch raqamlar - ko'rinib
+  turishi shart. Krizis saytida bu majburiy.
+-->
+<noscript>
+  <div class="noscript">
+    <h2>Shoshilinch yordam raqamlari</h2>
+    <p>Saytning to'liq ishlashi uchun brauzerda JavaScript yoqilgan bo'lishi kerak.
+       Quyidagi raqamlar har doim ishlaydi - ularni hoziroq terishingiz mumkin.</p>
+    <ul>
+      <li><a class="nsnum" href="tel:1146">1146 <span>Ishonch telefoni (zo'ravonlik va tazyiq)</span></a></li>
+      <li><a class="nsnum" href="tel:112">112 <span>Yagona dispetcher (shoshilinch holat)</span></a></li>
+      <li><a class="nsnum" href="tel:102">102 <span>Militsiya</span></a></li>
+      <li><a class="nsnum" href="tel:103">103 <span>Tez tibbiy yordam</span></a></li>
+    </ul>
+    <p><strong>Xavf ostida bo'lsangiz</strong> darhol 102 yoki 112 ga qo'ng'iroq qiling.</p>
+  </div>
+</noscript>
+
+<!-- Kontent fayli yuklanmay qolsa ko'rsatiladigan zaxira (app.js yoqadi) -->
+<div class="noscript" id="boot-error" hidden>
+  <h2>Sahifani yuklab bo'lmadi</h2>
+  <p>Internet aloqasini tekshirib, sahifani yangilang. Shoshilinch holatda:</p>
+  <ul>
+    <li><a class="nsnum" href="tel:1146">1146 <span>Ishonch telefoni</span></a></li>
+    <li><a class="nsnum" href="tel:112">112 <span>Yagona dispetcher</span></a></li>
+    <li><a class="nsnum" href="tel:102">102 <span>Militsiya</span></a></li>
+  </ul>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/content.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

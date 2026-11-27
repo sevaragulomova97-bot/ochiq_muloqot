@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ochiq Muloqot">
+  <rect width="64" height="64" rx="14" fill="#4a1d96"/>
+  <path d="M32 55S9 41 9 24a12 12 0 0 1 23-6 12 12 0 0 1 23 6c0 17-23 31-23 31z" fill="#efe9fd"/>
+  <circle cx="32" cy="25" r="5.4" fill="#4a1d96"/>
+  <circle cx="22" cy="29" r="4" fill="#7c4dde"/>
+  <circle cx="42" cy="29" r="4" fill="#7c4dde"/>
+  <path d="M23 44c0-6 4-9.5 9-9.5S41 38 41 44z" fill="#4a1d96"/>
+  <path d="M14 42c0-4.4 2.7-7 7-7 1.8 0 2.7.4 3.6.9-2.7 1.8-4.5 4.4-4.5 8z" fill="#7c4dde"/>
+  <path d="M50 42c0-4.4-2.7-7-7-7-1.8 0-2.7.4-3.6.9 2.7 1.8 4.5 4.4 4.5 8z" fill="#7c4dde"/>
+</svg>

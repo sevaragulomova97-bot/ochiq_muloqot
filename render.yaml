@@ -1,0 +1,60 @@
+# Render.com uchun sozlama — Statik sayt (Static Site).
+#
+# Nega statik: server yo'q demak uxlamaydi, har doim bir zumda ochiladi va
+# bepul. Krizis sayti uchun tezlik eng muhim talab.
+#
+# Render'da: New + -> Blueprint -> GitHub omborini tanlang -> Apply.
+# Yoki qo'lda: New + -> Static Site -> Publish directory: public
+services:
+  - type: web
+    name: ochiq-muloqot
+    runtime: static
+    # Hech narsa yig'ilmaydi: fayllar qanday bo'lsa shunday beriladi.
+    buildCommand: ""
+    staticPublishPath: ./public
+    pullRequestPreviewsEnabled: false
+
+    headers:
+      # --- Xavfsizlik (barcha sahifalar uchun) ---
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      # Saytni boshqa saytga <iframe> ichiga joylashtirishni taqiqlaymiz
+      # (meta teg orqali buni qilib bo'lmaydi — faqat sarlavha bilan).
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'"
+      # GPS faqat o'z saytimizga ruxsat etiladi (xaritada kerak),
+      # kamera/mikrofon/to'lov butunlay yopiq.
+      - path: /*
+        name: Permissions-Policy
+        value: "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()"
+      # Qidiruv tizimlari saytni indekslamasin (foydalanuvchi xavfsizligi uchun).
+      - path: /*
+        name: X-Robots-Tag
+        value: "noindex, nofollow, noarchive"
+
+      # --- Kesh ---
+      # HTML va sozlama fayllari hech qachon keshlanmaydi: o'zgarish darhol ko'rinsin.
+      - path: /index.html
+        name: Cache-Control
+        value: "no-cache, must-revalidate"
+      - path: /js/config.js
+        name: Cache-Control
+        value: "no-cache, must-revalidate"
+      - path: /js/content.js
+        name: Cache-Control
+        value: "no-cache, must-revalidate"
+      # Kutubxona va rasmlar uzoq keshlanadi (ular kamdan-kam o'zgaradi).
+      - path: /vendor/*
+        name: Cache-Control
+        value: "public, max-age=2592000"
+      - path: /assets/*
+        name: Cache-Control
+        value: "public, max-age=604800"

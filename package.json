@@ -1,0 +1,15 @@
+{
+  "name": "ochiq-muloqot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ochiq Muloqot — zo'ravonlik, tazyiq va hayotdagi qiyinchiliklarga duch kelganlar uchun huquqiy, psixologik va ijtimoiy yordam platformasi (statik sayt).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "dev": "node tools/serve.mjs",
+    "check": "node tools/check.mjs",
+    "check:videos": "node tools/check-videos.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
